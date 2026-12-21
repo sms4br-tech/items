@@ -115,7 +115,7 @@ function render(){
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
   const q=$('q').value.trim().toLowerCase();
   const list=items.slice().sort(sortFn).filter(i=>(shopF==='all'||i.shopUid===shopF)&&(!q||((i.name||'')+' '+(i.note||'')+' '+shopName(i)).toLowerCase().includes(q)));
-  $('count').textContent=(shopF==='all'?'اختر المحل أو أضف محلاً جديداً لإضافة منتجات. ':'')+(list.length?'عدد المنتجات: '+list.length:'لا توجد منتجات لهذا المحل بعد');
+  $('count').textContent=(list.length?'عدد المنتجات: '+list.length:'لا توجد منتجات لهذا المحل بعد');
   const g=$('grid');g.innerHTML='';
   list.forEach(i=>{
     const u=URL.createObjectURL(i.thumb||i.blob);urls.push(u);
@@ -184,7 +184,7 @@ $('save').onclick=async()=>{if(!$('shop').value){say('اختر المحل أول
 try{const photos=[];for(const p of fp)photos.push({blob:p.blob,thumb:p.thumb||await makeThumb(p.blob),file:p.file||null,sent:!!p.sent});
 const rec={photos,blob:photos[0].blob,thumb:photos[0].thumb,shopUid:$('shop').value,time:$('ptime').value||nowTime(),date:cur?cur.date:Date.now(),uid:cur&&cur.uid||uid()};for(const k of ['name','price','qty','note'])rec[k]=$(k).value.trim();if(cur)rec.id=cur.id;
 await tx('readwrite',o=>o.put(rec));shopF=rec.shopUid;await load();show('home');say('تم الحفظ ✅')}catch(e){say('تعذر الحفظ: '+e.name)}$('save').disabled=false};
-function openDetail(i){cur=i;delArmed=false;$('del').textContent='🗑️';const sh=shopByUid(i.shopUid),L=ph(i);
+function openDetail(i){cur=i;prepare(i);delArmed=false;$('del').textContent='🗑️';const sh=shopByUid(i.shopUid),L=ph(i);
 const box=$('dstrip');box.innerHTML='';L.forEach((p,k)=>{const im=document.createElement('img');im.src=URL.createObjectURL(p.blob);im.alt=(i.name||'منتج')+' '+(k+1);box.append(im)});$('dcount').textContent=L.length>1?'اسحب لرؤية بقية الصور ('+L.length+')':'';
 $('dname').textContent=i.name||'بدون اسم';$('dinfo').innerHTML='';[['السعر',i.price],['الكمية',i.qty],['المحل',sh&&sh.name],['التاريخ',sh&&sh.date],['الوقت',i.time],['ملاحظات',i.note]].forEach(([a,v])=>{if(!v)return;const d=document.createElement('div');d.textContent=a+': '+v;$('dinfo').append(d)});
 $('dmap').classList.toggle('hide',!(sh&&sh.lat!=null));show('detail')}
@@ -194,11 +194,13 @@ $('dmap').onclick=()=>openMap(shopByUid(cur.shopUid));
 $('del').onclick=async()=>{if(!delArmed){delArmed=true;$('del').textContent='⚠️';say('اضغط مرة أخرى لتأكيد الحذف');return}try{await tx('readwrite',o=>o.delete(cur.id));await load();show('home');say('تم الحذف')}catch(e){say('تعذر الحذف: '+e.name)}};
 $('dl').onclick=async()=>{const L=ph(cur);for(let k=0;k<L.length;k++){download(L[k].blob,safe(cur.name)+'-'+(k+1)+'.jpg');await new Promise(r=>setTimeout(r,500))}say('بدأ تنزيل الصور إلى مجلد التنزيلات')};
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
-let one={id:null,k:0};
-$('share').onclick=async()=>{const L=ph(cur);const fl=L.map((p,k)=>new File([p.blob],safe(cur.name)+'-'+(k+1)+'.jpg',{type:'image/jpeg'}));
+let one={id:null,k:0},ready={id:null,files:null,err:''};
+async function prepare(i){ready={id:i.id,files:null,err:''};const job=ready;try{const out=[];for(const [k,p] of ph(i).entries())out.push(new File([await p.blob.arrayBuffer()],'photo-'+(k+1)+'.jpg',{type:'image/jpeg'}));job.files=out}catch(e){job.err=e.name}}
+$('share').onclick=async()=>{
+if(ready.id!==cur.id||!ready.files){say(ready.err?'تعذرت قراءة الصور ('+ready.err+')':'جارٍ تجهيز الصور، اضغط مرة أخرى');return}
+const fl=ready.files;
 const alt=' استخدم زر حفظ الصور ثم شاركها من المعرض.';
 if(!window.isSecureContext){say('المشاركة تحتاج رابط https.'+alt);return}
-const pp=document.permissionsPolicy||document.featurePolicy;if(pp&&pp.allowsFeature&&!pp.allowsFeature('web-share')){say('الصفحة داخل إطار يمنع المشاركة. افتح الرابط مباشرة في Chrome.'+alt);return}
 if(!navigator.share||!navigator.canShare){say('هذا المتصفح لا يدعم مشاركة الملفات.'+alt);return}
 const single=one.id===cur.id||!navigator.canShare({files:fl});
 if(single&&one.id!==cur.id)one={id:cur.id,k:0};
