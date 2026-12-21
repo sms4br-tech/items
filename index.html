@@ -52,6 +52,20 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
 #sortf{margin:0;min-height:2.6rem}
 .hide{display:none}
 .msg{font-weight:700;padding:.6rem;border:3px solid var(--bd);border-radius:12px;margin:.5rem 0}
+.grid{grid-template-columns:minmax(0,1fr)}
+.card{display:flex;align-items:center}
+.card img{width:34%;max-width:140px;flex:none}
+.card .t{flex:1;min-width:0}
+#dcount{font-size:1.3em;font-weight:700;text-align:right}
+.line{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
+.pbtn{min-height:2.5rem;border:3px solid var(--bd);border-radius:12px;background:var(--card);color:inherit;font:700 15px system-ui;padding:.3rem .7rem}
+#stxt{width:100%;box-sizing:border-box;font:inherit;background:var(--card);color:inherit;border:3px solid var(--bd)}
+#shq{position:fixed;left:.6rem;right:.6rem;bottom:5.2rem;z-index:15;background:var(--bg);padding:.5rem;border:3px solid var(--bd);border-radius:12px}
+#shq .pbtn{flex:1}
+#camv{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;gap:.5rem;padding:.5rem}
+#camv video{flex:1;min-height:0;width:100%;object-fit:contain}
+#camv .pbtn{flex:1;background:#000;color:#fff;border-color:#fff;min-height:3.5rem}
+.hide,#camv.hide,#shq.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -59,7 +73,8 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
   <div class="bkbar"><button class="sm" id="fsUp" aria-label="تكبير الخط">أ+</button><button class="sm" id="fsDown" aria-label="تصغير الخط">أ-</button><button class="sm" id="bk" aria-label="نسخ إلى مجلد الهاتف">☁️</button><button class="sm" id="rs" aria-label="استعادة من المجلد">♻️</button><span id="bkinfo"></span></div>
   <div class="bkbar"><select id="shopf" aria-label="المحل"></select></div><div id="actbar" class="hide"><div class="bkbar w"><button class="sm main" id="cam">📷 التقاط</button><button class="sm" id="gal">🖼️ المعرض</button></div><div class="bkbar w"><button class="sm" id="shopEdit" aria-label="تعديل المحل">✏️ تعديل</button><button class="sm" id="shopMap" aria-label="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> الموقع</button></div></div>
   <div class="bkbar" id="qrow"><input type="search" id="q" placeholder="🔍 ابحث بالاسم أو الملاحظة" aria-label="بحث"><select id="sortf" aria-label="الترتيب"></select></div>
-  <div id="count" class="info"></div>
+  <div class="line"><div id="count" class="info"></div><button class="pbtn" id="txtBtn">📝 نص المشاركة</button></div>
+  <div id="txtBox" class="hide"><textarea id="stxt" rows="3" aria-label="نص المشاركة" placeholder="اكتب النص الذي يرسل مع المنتجات"></textarea><button class="pbtn" id="txtOk">✅ حفظ النص</button></div>
   <div id="grid" class="grid"></div>
 </div>
 <div id="form" class="hide">
@@ -87,11 +102,14 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
   <button class="btn" id="back">⬅️ رجوع للقائمة</button>
   <div id="dstrip" class="dstrip"></div><div id="dcount" class="info"></div>
   <h1 id="dname"></h1>
-  <div id="dinfo" class="info"></div><div class="dbar"><button class="ib main" id="share" aria-label="مشاركة الصورة" title="مشاركة الصورة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button><button class="ib" id="speak" aria-label="قراءة بيانات المنتج" title="قراءة بيانات المنتج"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><button class="ib" id="edit" aria-label="تعديل" title="تعديل">✏️</button><button class="ib" id="dl" aria-label="حفظ الصورة في الجهاز" title="حفظ الصورة">⬇️</button><button class="ib" id="dmap" aria-label="موقع المحل" title="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></button><button class="ib red" id="del" aria-label="حذف" title="حذف">🗑️</button></div>
+  <div id="dinfo" class="info"></div><div id="shq" class="line hide"><button class="pbtn" id="shWith">مع النص</button><button class="pbtn" id="shNo">بدون نص</button></div><div class="dbar"><button class="ib main" id="share" aria-label="مشاركة الصورة" title="مشاركة الصورة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button><button class="ib" id="speak" aria-label="قراءة بيانات المنتج" title="قراءة بيانات المنتج"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><button class="ib" id="edit" aria-label="تعديل" title="تعديل">✏️</button><button class="ib" id="dl" aria-label="حفظ الصورة في الجهاز" title="حفظ الصورة">⬇️</button><button class="ib" id="dmap" aria-label="موقع المحل" title="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></button><button class="ib red" id="del" aria-label="حذف" title="حذف">🗑️</button></div>
 </div>
 <div id="msg" class="msg hide" role="status"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
 <input type="file" id="fgal" accept="image/*" multiple class="hide"><input type="file" id="frs" multiple class="hide">
+<div id="camv" class="hide"><video id="vid" autoplay playsinline muted></video><div id="camn" style="text-align:center"></div>
+<div class="line"><button class="pbtn" id="snap">📸 التقط</button><button class="pbtn" id="camDone">✅ تم</button></div>
+<div class="line"><button class="pbtn" id="camSys">كاميرا الهاتف</button><button class="pbtn" id="camX">إلغاء</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let db=null,items=[],shops=[],shopF='all',cur=null,urls=[],delArmed=false;
@@ -176,7 +194,7 @@ function renderFstrip(){const box=$('fstrip');box.innerHTML='';fp.forEach((p,k)=
 function openForm(i){cur=i;if(i)fp=ph(i).map(p=>({...p}));$('ftitle').textContent=i?'تعديل المنتج':'منتج جديد';for(const k of ['name','price','qty','note'])$(k).value=i?i[k]||'':'';setShop(i?i.shopUid:shopF);$('ptime').value=i&&i.time||nowTime();const sh=shopByUid($('shop').value);$('shoplbl').textContent=sh?'🏪 '+sh.name+' - '+sh.date:'';$('shop').classList.toggle('hide',!!sh);renderFstrip();show('form');setTimeout(()=>$('name').focus(),50)}
 async function addPhotos(files){if(!files.length)return;const inForm=!$('form').classList.contains('hide');say('جارٍ تجهيز الصورة…');const room=4-(inForm?fp.length:0);const out=[];for(const f of files.slice(0,room))out.push({blob:await resizeImg(f)});$('msg').classList.add('hide');if(inForm){fp=fp.concat(out);renderFstrip()}else{fp=out;openForm(null)}if(files.length>room)say('الحد الأقصى 4 صور للمنتج')}
 const choose=id=>()=>{$(id).value='';$(id).click()};
-$('cam').onclick=$('addcam').onclick=choose('fcam');
+$('cam').onclick=$('addcam').onclick=()=>openCam();
 $('gal').onclick=$('addgal').onclick=choose('fgal');
 $('fcam').onchange=$('fgal').onchange=e=>addPhotos([...e.target.files]);
 $('cancel').onclick=()=>show(cur?'detail':'home');
@@ -185,7 +203,7 @@ try{const photos=[];for(const p of fp)photos.push({blob:p.blob,thumb:p.thumb||aw
 const rec={photos,blob:photos[0].blob,thumb:photos[0].thumb,shopUid:$('shop').value,time:$('ptime').value||nowTime(),date:cur?cur.date:Date.now(),uid:cur&&cur.uid||uid()};for(const k of ['name','price','qty','note'])rec[k]=$(k).value.trim();if(cur)rec.id=cur.id;
 await tx('readwrite',o=>o.put(rec));shopF=rec.shopUid;await load();show('home');say('تم الحفظ ✅')}catch(e){say('تعذر الحفظ: '+e.name)}$('save').disabled=false};
 function openDetail(i){cur=i;prepare(i);delArmed=false;$('del').textContent='🗑️';const sh=shopByUid(i.shopUid),L=ph(i);
-const box=$('dstrip');box.innerHTML='';L.forEach((p,k)=>{const im=document.createElement('img');im.src=URL.createObjectURL(p.blob);im.alt=(i.name||'منتج')+' '+(k+1);box.append(im)});$('dcount').textContent=L.length>1?'اسحب لرؤية بقية الصور ('+L.length+')':'';
+const box=$('dstrip');box.innerHTML='';L.forEach((p,k)=>{const im=document.createElement('img');im.src=URL.createObjectURL(p.blob);im.alt=(i.name||'منتج')+' '+(k+1);box.append(im)});$('dcount').textContent='الصور: '+L.length;$('shq').classList.add('hide');
 $('dname').textContent=i.name||'بدون اسم';$('dinfo').innerHTML='';[['السعر',i.price],['الكمية',i.qty],['المحل',sh&&sh.name],['التاريخ',sh&&sh.date],['الوقت',i.time],['ملاحظات',i.note]].forEach(([a,v])=>{if(!v)return;const d=document.createElement('div');d.textContent=a+': '+v;$('dinfo').append(d)});
 $('dmap').classList.toggle('hide',!(sh&&sh.lat!=null));show('detail')}
 $('back').onclick=()=>show('home');
@@ -196,7 +214,7 @@ $('dl').onclick=async()=>{const L=ph(cur);for(let k=0;k<L.length;k++){download(L
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 let one={id:null,k:0},ready={id:null,files:null,err:''};
 async function prepare(i){ready={id:i.id,files:null,err:''};const job=ready;try{const out=[];for(const [k,p] of ph(i).entries())out.push(new File([await p.blob.arrayBuffer()],'photo-'+(k+1)+'.jpg',{type:'image/jpeg'}));job.files=out}catch(e){job.err=e.name}}
-$('share').onclick=async()=>{
+async function doShare(text){$('shq').classList.add('hide');
 if(ready.id!==cur.id||!ready.files){say(ready.err?'تعذرت قراءة الصور ('+ready.err+')':'جارٍ تجهيز الصور، اضغط مرة أخرى');return}
 const fl=ready.files;
 const alt=' استخدم زر حفظ الصور ثم شاركها من المعرض.';
@@ -206,9 +224,32 @@ const single=one.id===cur.id||!navigator.canShare({files:fl});
 if(single&&one.id!==cur.id)one={id:cur.id,k:0};
 const files=single?[fl[one.k]]:fl;
 try{if(!navigator.canShare({files})){say('الهاتف يرفض مشاركة هذا الملف.'+alt);return}
-await navigator.share({files});
+if(text)try{navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
+await navigator.share(text?{files,text}:{files});
 if(single){one.k=(one.k+1)%fl.length;if(one.k)say('اضغط المشاركة مرة أخرى للصورة '+(one.k+1)+' من '+fl.length)}
 }catch(e){if(e.name==='AbortError')return;if(!single&&fl.length>1){one={id:cur.id,k:0};say('تعذرت مشاركة الكل ('+e.name+'). اضغط مرة أخرى للمشاركة صورة صورة.')}else say('تعذرت المشاركة ('+e.name+').'+alt)}};
+const getText=()=>{try{return (localStorage.getItem('shareText')||'').trim()}catch(e){return ''}};
+function setText(t){try{localStorage.setItem('shareText',t)}catch(e){say('تعذر حفظ النص: '+e.name)}}
+$('share').onclick=()=>{if(getText())$('shq').classList.toggle('hide');else doShare('')};
+$('shWith').onclick=()=>doShare(getText());
+$('shNo').onclick=()=>doShare('');
+$('txtBtn').onclick=()=>{$('stxt').value=getText();$('txtBox').classList.toggle('hide')};
+$('txtOk').onclick=()=>{setText($('stxt').value);$('txtBox').classList.add('hide');say('تم حفظ النص ✅')};
+// multi shot camera
+let stream=null,shots=[],camBad=false,camRoom=4,opening=false;
+const sysCam=()=>{$('fcam').value='';$('fcam').click()};
+function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('camv').classList.add('hide')}
+function camCount(){$('camn').textContent='التقطت '+shots.length+' من '+camRoom}
+function finishCam(){const f=shots;shots=[];closeCam();if(f.length)addPhotos(f)}
+async function openCam(){if(camBad||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return sysCam();if(opening||stream)return;opening=true;
+camRoom=$('form').classList.contains('hide')?4:4-fp.length;shots=[];
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}});$('vid').srcObject=stream;camCount();$('camv').classList.remove('hide')}
+catch(e){camBad=true;say('تعذر فتح الكاميرا المتعددة ('+e.name+'). اضغط التقاط مرة أخرى لكاميرا الهاتف.')}opening=false}
+$('snap').onclick=()=>{const v=$('vid');if(!v.videoWidth||shots.length>=camRoom)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+c.toBlob(b=>{if(!b||!stream)return;shots.push(b);camCount();if(shots.length>=camRoom)finishCam()},'image/jpeg',0.9)};
+$('camDone').onclick=finishCam;
+$('camX').onclick=()=>{shots=[];closeCam()};
+$('camSys').onclick=()=>{finishCam();sysCam()};
 // sorting
 let sortM='new';try{sortM=localStorage.getItem('sortM')||'new'}catch(e){}
 const num=s=>{const t=String(s||'').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[^\d.]/g,'');const v=parseFloat(t);return isNaN(v)?null:v};
@@ -229,7 +270,7 @@ const KB='lastBackup';
 function updateBk(){let n=0;items.forEach(i=>ph(i).forEach(p=>{if(!p.sent)n++}));let last=0;try{last=+localStorage.getItem(KB)||0}catch(e){}$('bkinfo').textContent=items.length?(n||Date.now()-last>6048e5?'⚠️ '+n:'✅'):''}
 function meta(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open('archive-meta',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const t=o.result.transaction('k',mode),q=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();res(q.result)};t.onerror=()=>rej(t.error)}})}
 let dir=null,busy=false;meta('readonly',o=>o.get('dir')).then(h=>dir=h||null).catch(()=>{});
-function dataJSON(){return JSON.stringify({v:3,date:Date.now(),shops:shops.map(s=>({uid:s.uid,name:s.name,date:s.date,lat:s.lat,lng:s.lng,created:s.created})),items:items.map(i=>({uid:i.uid,name:i.name,price:i.price,qty:i.qty,note:i.note,date:i.date,time:i.time,shop:i.shopUid,files:ph(i).map(p=>p.file)}))})}
+function dataJSON(){return JSON.stringify({v:3,text:getText(),date:Date.now(),shops:shops.map(s=>({uid:s.uid,name:s.name,date:s.date,lat:s.lat,lng:s.lng,created:s.created})),items:items.map(i=>({uid:i.uid,name:i.name,price:i.price,qty:i.qty,note:i.note,date:i.date,time:i.time,shop:i.shopUid,files:ph(i).map(p=>p.file)}))})}
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 async function zip(list){const out=[],dir=[];let off=0,dl=0;const enc=new TextEncoder();
 for(const f of list){const d=new Uint8Array(await f.blob.arrayBuffer());let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=(c^-1)>>>0;const n=enc.encode(f.name);
@@ -247,6 +288,7 @@ async function readZip(f){const out={};let o=0;while(o+30<f.size){const v=new Da
 async function restore(map,inFolder){const key=Object.keys(map).filter(n=>/\.json(\.txt)?$/i.test(n)).sort((a,b)=>(a==='data.json')?-1:(b==='data.json')?1:b.localeCompare(a))[0];if(!key)throw new Error('لا يوجد ملف بيانات (data.json)');
 const data=JSON.parse(await map[key].text());
 for(const x of data.shops||[])if(!shops.some(y=>y.uid===x.uid))await tx('readwrite',o=>o.add({...x}),'shops');
+if(data.text&&!getText())setText(data.text);
 const have=new Set(items.map(i=>i.uid));let ok=0,miss=0;
 for(const r of data.items||[]){if(have.has(r.uid))continue;const names=r.files||[r.file];const photos=names.filter(n=>map[n]).map(n=>({blob:map[n],file:n,sent:inFolder}));if(photos.length<names.length)miss++;if(!photos.length)continue;
 await tx('readwrite',o=>o.add({photos,blob:photos[0].blob,name:r.name,price:r.price,qty:r.qty,note:r.note,date:r.date,time:r.time,uid:r.uid,shopUid:r.shop}));ok++}
