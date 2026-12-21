@@ -66,14 +66,26 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
 #camv video{flex:1;min-height:0;width:100%;object-fit:contain}
 #camv .pbtn{flex:1;background:#000;color:#fff;border-color:#fff;min-height:3.5rem}
 .hide,#camv.hide,#shq.hide{display:none!important}
+#top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;position:relative;margin:.3rem 0}
+#top>.pbtn,#bkinfo{min-width:0;min-height:48px;padding:0;font-size:22px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#bkinfo{border:3px solid var(--bd);border-radius:12px;font-weight:700}
+#menu{position:absolute;top:100%;right:0;left:0;z-index:25;background:var(--bg);border:3px solid var(--bd);border-radius:12px;padding:.4rem;display:flex;flex-direction:column;gap:.4rem}
+#menu .pbtn{min-height:3rem;font-size:18px}
+#camv{gap:.2rem;padding:.2rem .2rem calc(.2rem + env(safe-area-inset-bottom,0px))}
+#camn{position:absolute;top:.4rem;left:0;right:0;text-align:center;z-index:1;text-shadow:0 0 4px #000}
+#cambar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+#cambar .pbtn{font-size:30px;min-height:64px;padding:0}
+#ok{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60vw;color:#00e05a;text-shadow:0 0 12px #000;pointer-events:none}
+.hide,#menu.hide,#ok.hide{display:none!important}
 </style>
 </head>
 <body>
 <div id="home">
-  <div class="bkbar"><button class="sm" id="fsUp" aria-label="تكبير الخط">أ+</button><button class="sm" id="fsDown" aria-label="تصغير الخط">أ-</button><button class="sm" id="bk" aria-label="نسخ إلى مجلد الهاتف">☁️</button><button class="sm" id="rs" aria-label="استعادة من المجلد">♻️</button><span id="bkinfo"></span></div>
+  <div id="top"><button class="pbtn" id="menuBtn" aria-label="القائمة" aria-expanded="false">☰ ▾</button><button class="pbtn" id="bk" aria-label="نسخ إلى مجلد الهاتف">☁️</button><button class="pbtn" id="rs" aria-label="استعادة من المجلد">♻️</button><span id="bkinfo" role="status" aria-label="صور لم تنسخ"></span>
+<div id="menu" class="hide"><button class="pbtn" id="fsUp">أ+ تكبير الخط</button><button class="pbtn" id="fsDown">أ- تصغير الخط</button><button class="pbtn" id="txtBtn">📝 نص المشاركة</button></div></div>
   <div class="bkbar"><select id="shopf" aria-label="المحل"></select></div><div id="actbar" class="hide"><div class="bkbar w"><button class="sm main" id="cam">📷 التقاط</button><button class="sm" id="gal">🖼️ المعرض</button></div><div class="bkbar w"><button class="sm" id="shopEdit" aria-label="تعديل المحل">✏️ تعديل</button><button class="sm" id="shopMap" aria-label="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> الموقع</button></div></div>
   <div class="bkbar" id="qrow"><input type="search" id="q" placeholder="🔍 ابحث بالاسم أو الملاحظة" aria-label="بحث"><select id="sortf" aria-label="الترتيب"></select></div>
-  <div class="line"><div id="count" class="info"></div><button class="pbtn" id="txtBtn">📝 نص المشاركة</button></div>
+  <div class="line"><div id="count" class="info"></div></div>
   <div id="txtBox" class="hide"><textarea id="stxt" rows="3" aria-label="نص المشاركة" placeholder="اكتب النص الذي يرسل مع المنتجات"></textarea><button class="pbtn" id="txtOk">✅ حفظ النص</button></div>
   <div id="grid" class="grid"></div>
 </div>
@@ -107,9 +119,8 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
 <div id="msg" class="msg hide" role="status"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
 <input type="file" id="fgal" accept="image/*" multiple class="hide"><input type="file" id="frs" multiple class="hide">
-<div id="camv" class="hide"><video id="vid" autoplay playsinline muted></video><div id="camn" style="text-align:center"></div>
-<div class="line"><button class="pbtn" id="snap">📸 التقط</button><button class="pbtn" id="camDone">✅ تم</button></div>
-<div class="line"><button class="pbtn" id="camSys">كاميرا الهاتف</button><button class="pbtn" id="camX">إلغاء</button></div></div>
+<div id="camv" class="hide"><div id="camn"></div><video id="vid" autoplay playsinline muted></video><div id="ok" class="hide" aria-hidden="true">✔</div>
+<div id="cambar"><button class="pbtn" id="snap" aria-label="التقط صورة" title="التقط">📸</button><button class="pbtn" id="camDone" aria-label="تم" title="تم">✅</button><button class="pbtn" id="camSys" aria-label="كاميرا الهاتف" title="كاميرا الهاتف">📱</button><button class="pbtn" id="camX" aria-label="إلغاء" title="إلغاء">✖</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let db=null,items=[],shops=[],shopF='all',cur=null,urls=[],delArmed=false;
@@ -235,18 +246,22 @@ $('shWith').onclick=()=>doShare(getText());
 $('shNo').onclick=()=>doShare('');
 $('txtBtn').onclick=()=>{$('stxt').value=getText();$('txtBox').classList.toggle('hide')};
 $('txtOk').onclick=()=>{setText($('stxt').value);$('txtBox').classList.add('hide');say('تم حفظ النص ✅')};
+const menu=open=>{$('menu').classList.toggle('hide',!open);$('menuBtn').setAttribute('aria-expanded',open)};
+$('menuBtn').onclick=()=>menu($('menu').classList.contains('hide'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menuBtn,#fsUp,#fsDown'))menu(false)});
 // multi shot camera
 let stream=null,shots=[],camBad=false,camRoom=4,opening=false;
 const sysCam=()=>{$('fcam').value='';$('fcam').click()};
 function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('camv').classList.add('hide')}
 function camCount(){$('camn').textContent='التقطت '+shots.length+' من '+camRoom}
+let okT;function flash(){$('ok').classList.remove('hide');clearTimeout(okT);okT=setTimeout(()=>$('ok').classList.add('hide'),500)}
 function finishCam(){const f=shots;shots=[];closeCam();if(f.length)addPhotos(f)}
 async function openCam(){if(camBad||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return sysCam();if(opening||stream)return;opening=true;
 camRoom=$('form').classList.contains('hide')?4:4-fp.length;shots=[];
 try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}});$('vid').srcObject=stream;camCount();$('camv').classList.remove('hide')}
 catch(e){camBad=true;say('تعذر فتح الكاميرا المتعددة ('+e.name+'). اضغط التقاط مرة أخرى لكاميرا الهاتف.')}opening=false}
 $('snap').onclick=()=>{const v=$('vid');if(!v.videoWidth||shots.length>=camRoom)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-c.toBlob(b=>{if(!b||!stream)return;shots.push(b);camCount();if(shots.length>=camRoom)finishCam()},'image/jpeg',0.9)};
+c.toBlob(b=>{if(!b||!stream)return;shots.push(b);camCount();flash();if(shots.length>=camRoom)setTimeout(finishCam,500)},'image/jpeg',0.9)};
 $('camDone').onclick=finishCam;
 $('camX').onclick=()=>{shots=[];closeCam()};
 $('camSys').onclick=()=>{finishCam();sysCam()};
