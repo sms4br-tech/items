@@ -22,19 +22,24 @@
   <h1 id="ftitle">منتج جديد</h1>
   <div id="fstrip" class="fstrip"></div><div class="bkbar w" id="addrow"><button class="sm" id="addcam">📷 إضافة صورة</button><button class="sm" id="addgal">🖼️ من المعرض</button></div>
   <div id="shoplbl" class="chip"></div><select id="shop" class="hide" aria-label="المحل"></select><div class="bkbar"><span style="font-weight:700">الوقت</span><input type="time" id="ptime" aria-label="الوقت"></div><label for="name">الاسم</label><input type="text" id="name" enterkeyhint="next">
-  <label for="price">السعر</label><input type="text" id="price" inputmode="decimal" enterkeyhint="next">
-  <label for="qty">الكمية</label><input type="text" id="qty" inputmode="numeric" enterkeyhint="next">
-  <label for="note">ملاحظات</label><textarea id="note" rows="3" enterkeyhint="done"></textarea>
-  <div class="info">نصيحة: Enter ينقلك للحقل التالي، وفي الملاحظات يحفظ مباشرة. ميكروفون لوحة المفاتيح للإملاء.</div>
+  <div id="w-price"><label for="price">السعر</label><input type="text" id="price" inputmode="decimal" enterkeyhint="next"></div>
+  <div id="w-qty"><label for="qty">الكمية</label><input type="text" id="qty" inputmode="numeric" enterkeyhint="next"></div>
+  <div id="w-cat"><label for="cat">التصنيف (اختياري)</label><input type="text" id="cat" list="catlist" enterkeyhint="next" autocomplete="off"><datalist id="catlist"></datalist></div>
+  <div id="w-note"><label for="note">ملاحظات</label><textarea id="note" rows="3" enterkeyhint="done"></textarea></div>
+  <div class="info">نصيحة: Enter ينقلك للحقل الظاهر التالي، وفي آخر حقل ظاهر يحفظ مباشرة. ميكروفون لوحة المفاتيح للإملاء.</div>
   <button class="btn main" id="save">💾 حفظ</button>
+  <button class="btn" id="saveNew">💾 حفظ ومنتج جديد</button>
   <button class="btn" id="cancel">رجوع بدون حفظ</button>
 </div>
 <div id="sform" class="hide">
 <h1 id="stitle">محل جديد</h1>
 <label for="sname">اسم المحل</label><input type="text" id="sname" enterkeyhint="done">
 <label for="sdate">التاريخ</label><input type="date" id="sdate">
-<label>الموقع</label><div id="sloc" class="info"></div><div id="manual" class="hide"><div class="bkbar w"><button class="sm" id="mmaps">🗺️ افتح الخرائط</button><button class="sm" id="mpaste">📋 لصق</button></div><input type="text" id="mloc" placeholder="الصق الإحداثيات مثل 24.7136, 46.6753"><button class="btn" id="mset">حفظ الموقع المدخل</button></div>
+<label>الموقع</label><div id="sloc" class="info"></div><div id="manual" class="hide"><div class="bkbar w"><button class="sm" id="mmaps">🗺️ افتح الخرائط</button><button class="sm" id="mpaste">📋 لصق</button></div><input type="text" id="mloc" placeholder="الصق الإحداثيات مثل 24.7136, 46.6753"><button class="btn" id="mset">استخدام الموقع المدخل</button></div>
 <button class="btn" id="sgps"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> تحديث الموقع إلى مكاني الآن</button>
+<button class="btn" id="fieldsBtn">⚙️ حقول المنتج لهذا المحل</button>
+<div id="fieldsPanel" class="hide"><div class="info">أزل العلامة لإخفاء الحقل من نموذج المنتج. بياناته القديمة تبقى محفوظة.</div>
+<label class="chk"><input type="checkbox" id="hf-price" checked> السعر</label><label class="chk"><input type="checkbox" id="hf-qty" checked> الكمية</label><label class="chk"><input type="checkbox" id="hf-category" checked> التصنيف</label><label class="chk"><input type="checkbox" id="hf-note" checked> الملاحظات</label></div>
 <button class="btn main" id="ssave">💾 حفظ المحل</button>
 <button class="btn" id="scancel">رجوع بدون حفظ</button>
 <button class="btn red hide" id="sdel">🗑️ حذف المحل</button>
@@ -43,7 +48,7 @@
   <button class="btn" id="back">⬅️ رجوع للقائمة</button>
   <div id="dstrip" class="dstrip"></div><div id="dcount" class="info"></div>
   <h1 id="dname"></h1>
-  <div id="dinfo" class="info"></div><div id="shq" class="line hide"><button class="pbtn" id="shWith">مع النص</button><button class="pbtn" id="shNo">بدون نص</button></div><div class="dbar"><button class="ib main" id="share" aria-label="مشاركة الصورة" title="مشاركة الصورة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button><button class="ib" id="speak" aria-label="قراءة بيانات المنتج" title="قراءة بيانات المنتج"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><button class="ib" id="edit" aria-label="تعديل" title="تعديل">✏️</button><button class="ib" id="dl" aria-label="حفظ الصورة في الجهاز" title="حفظ الصورة">⬇️</button><button class="ib" id="dmap" aria-label="موقع المحل" title="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></button><button class="ib red" id="del" aria-label="حذف" title="حذف">🗑️</button></div>
+  <div id="dinfo" class="info"></div><button class="btn" id="dup">📄 نسخ منتج</button><div id="shq" class="line hide"><button class="pbtn" id="shWith">مع النص</button><button class="pbtn" id="shNo">بدون نص</button></div><div class="dbar"><button class="ib main" id="share" aria-label="مشاركة الصورة" title="مشاركة الصورة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button><button class="ib" id="speak" aria-label="قراءة بيانات المنتج" title="قراءة بيانات المنتج"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><button class="ib" id="edit" aria-label="تعديل" title="تعديل">✏️</button><button class="ib" id="dl" aria-label="حفظ الصورة في الجهاز" title="حفظ الصورة">⬇️</button><button class="ib" id="dmap" aria-label="موقع المحل" title="موقع المحل"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></button><button class="ib red" id="del" aria-label="حذف" title="حذف">🗑️</button></div>
 </div>
 <div id="msg" class="msg hide" role="status"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
