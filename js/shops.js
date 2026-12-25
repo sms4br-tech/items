@@ -16,7 +16,7 @@ const ok=p=>{sloc={lat:p.coords.latitude,lng:p.coords.longitude};showLoc(Math.ro
 const fail=e=>stop(e.code===1?'إذن الموقع مرفوض. اسمح به من إعدادات الموقع في Chrome.':e.code===2?'فعّل خدمة الموقع (GPS) في الهاتف.':'انتهت المهلة. أعد المحاولة في مكان مفتوح.');
 navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)fail(e);else navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:10000,maximumAge:60000})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 export function openShop(x){curShop=x;sdelArmed=false;$('sdel').textContent='🗑️ حذف المحل';$('sdel').classList.toggle('hide',!x);$('stitle').textContent=x?'تعديل المحل':'محل جديد';$('sname').value=x?x.name:'';$('sdate').value=x?x.date:today();$('mloc').value='';$('manual').classList.remove('hide');sloc=x&&x.lat!=null?{lat:x.lat,lng:x.lng}:null;showLoc();show('sform');if(!x)getLoc();setTimeout(()=>$('sname').focus(),50)}
-export function setManual(t){const p=parseLoc(t);if(!p)return false;sloc=p;showLoc();if(curShop){Object.assign(curShop,p);putShop(curShop).catch(e=>say('تعذر حفظ الموقع: '+e.name))}return true}
+export function setManual(t){const p=parseLoc(t);if(!p)return false;sloc=p;showLoc();if(curShop){Object.assign(curShop,p,{updated:Date.now()});putShop(curShop).catch(e=>say('تعذر حفظ الموقع: '+e.name))}return true}
 $('sgps').onclick=getLoc;
 $('mloc').oninput=()=>setManual($('mloc').value);
 $('mset').onclick=()=>say(setManual($('mloc').value)?'تم أخذ الموقع ✅':'الصق إحداثيات مثل 24.7136, 46.6753 أو رابط خرائط طويلاً.');
@@ -24,7 +24,7 @@ $('mmaps').onclick=()=>window.open('https://www.google.com/maps','_blank');
 $('mpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('mloc').value=t;say(setManual(t)?'تم أخذ الموقع ✅':'الحافظة لا تحتوي إحداثيات.')}catch(e){say('تعذر اللصق ('+e.name+'). اضغط مطولاً داخل الحقل.')}};
 $('scancel').onclick=()=>show('home');
 $('sname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ssave').click()}};
-$('ssave').onclick=async()=>{const n=$('sname').value.trim();if(!n){say('اكتب اسم المحل');return}const rec={uid:curShop?curShop.uid:uid(),name:n,date:$('sdate').value||today(),lat:sloc?sloc.lat:null,lng:sloc?sloc.lng:null,created:curShop?curShop.created:Date.now()};if(curShop)rec.id=curShop.id;try{await putShop(rec);S.shopF=rec.uid;await load();show('home');say('تم حفظ المحل ✅')}catch(e){say('تعذر حفظ المحل: '+e.name)}};
+$('ssave').onclick=async()=>{const n=$('sname').value.trim();if(!n){say('اكتب اسم المحل');return}const rec={...(curShop||{}),uid:curShop?curShop.uid:uid(),name:n,date:$('sdate').value||today(),lat:sloc?sloc.lat:null,lng:sloc?sloc.lng:null,created:curShop?curShop.created:Date.now(),updated:Date.now(),hiddenFields:(curShop&&curShop.hiddenFields)||[]};if(curShop)rec.id=curShop.id;try{await putShop(rec);S.shopF=rec.uid;await load();show('home');say('تم حفظ المحل ✅')}catch(e){say('تعذر حفظ المحل: '+e.name)}};
 $('sdel').onclick=async()=>{if(!sdelArmed){sdelArmed=true;$('sdel').textContent='⚠️ اضغط مرة أخرى لتأكيد حذف المحل';return}try{await delShop(curShop.id);S.shopF='all';await load();show('home');say('تم حذف المحل. منتجاته باقية.')}catch(e){say('تعذر الحذف: '+e.name)}};
 $('shopf').onchange=e=>{const v=e.target.value;if(v==='__new'){e.target.value=S.shopF;openShop(null);return}S.shopF=v;$('actbar').classList.toggle('hide',v==='all');render()};
 $('shopEdit').onclick=()=>openShop(shopByUid(S.shopF));

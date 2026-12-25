@@ -27,7 +27,7 @@ export async function addPhotos(files){if(!files.length)return;const inForm=!$('
 $('cancel').onclick=()=>show(S.cur?'detail':'home');
 $('save').onclick=async()=>{if(!$('shop').value){say('اختر المحل أولاً');return}if($('save').disabled)return;$('save').disabled=true;
 try{const photos=[];for(const p of S.fp)photos.push({blob:p.blob,thumb:p.thumb||await makeThumb(p.blob),file:p.file||null,sent:!!p.sent});
-const rec={photos,blob:photos[0].blob,thumb:photos[0].thumb,shopUid:$('shop').value,time:$('ptime').value||nowTime(),date:S.cur?S.cur.date:Date.now(),uid:S.cur&&S.cur.uid||uid()};for(const k of ['name','price','qty','note'])rec[k]=$(k).value.trim();if(S.cur)rec.id=S.cur.id;
+const rec={...(S.cur||{}),photos,blob:photos[0].blob,thumb:photos[0].thumb,shopUid:$('shop').value,time:$('ptime').value||nowTime(),date:S.cur?S.cur.date:Date.now(),uid:S.cur&&S.cur.uid||uid(),category:(S.cur&&S.cur.category)||'',favorite:!!(S.cur&&S.cur.favorite),updated:Date.now()};for(const k of ['name','price','qty','note'])rec[k]=$(k).value.trim();if(S.cur)rec.id=S.cur.id;
 await putItem(rec);S.shopF=rec.shopUid;await load();show('home');say('تم الحفظ ✅')}catch(e){say('تعذر الحفظ: '+e.name)}$('save').disabled=false};
 export function openDetail(i){S.cur=i;prepare(i);delArmed=false;$('del').textContent='🗑️';const sh=shopByUid(i.shopUid),L=ph(i);
 const box=$('dstrip');box.innerHTML='';L.forEach((p,k)=>{const im=document.createElement('img');im.src=URL.createObjectURL(p.blob);im.alt=(i.name||'منتج')+' '+(k+1);box.append(im)});$('dcount').textContent='الصور: '+L.length;$('shq').classList.add('hide');
