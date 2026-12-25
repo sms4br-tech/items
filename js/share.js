@@ -1,8 +1,9 @@
 import {getText} from './settings.js';
-import {$, S, ph, say} from './utils.js';
+import {$, S, dropOv, openOv, ph, say} from './utils.js';
+const setShq=o=>{$('shq').classList.toggle('hide',!o);if(o)openOv('shq',()=>setShq(false));else dropOv('shq')};
 let one={id:null,k:0},ready={id:null,files:null,err:''};
 export async function prepare(i){ready={id:i.id,files:null,err:''};const job=ready;try{const out=[];for(const [k,p] of ph(i).entries())out.push(new File([await p.blob.arrayBuffer()],'photo-'+(k+1)+'.jpg',{type:'image/jpeg'}));job.files=out}catch(e){job.err=e.name}}
-export async function doShare(text){$('shq').classList.add('hide');
+export async function doShare(text){setShq(false);
 if(ready.id!==S.cur.id||!ready.files){say(ready.err?'تعذرت قراءة الصور ('+ready.err+')':'جارٍ تجهيز الصور، اضغط مرة أخرى');return}
 const fl=ready.files;
 const alt=' استخدم زر حفظ الصور ثم شاركها من المعرض.';
@@ -16,6 +17,6 @@ if(text)try{navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
 await navigator.share(text?{files,text}:{files});
 if(single){one.k=(one.k+1)%fl.length;if(one.k)say('اضغط المشاركة مرة أخرى للصورة '+(one.k+1)+' من '+fl.length)}
 }catch(e){if(e.name==='AbortError')return;if(!single&&fl.length>1){one={id:S.cur.id,k:0};say('تعذرت مشاركة الكل ('+e.name+'). اضغط مرة أخرى للمشاركة صورة صورة.')}else say('تعذرت المشاركة ('+e.name+').'+alt)}}
-$('share').onclick=()=>{if(getText())$('shq').classList.toggle('hide');else doShare('')};
+$('share').onclick=()=>{if(getText())setShq($('shq').classList.contains('hide'));else doShare('')};
 $('shWith').onclick=()=>doShare(getText());
 $('shNo').onclick=()=>doShare('');
