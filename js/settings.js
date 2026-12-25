@@ -12,3 +12,7 @@ $('txtOk').onclick=()=>{setText($('stxt').value);$('txtBox').classList.add('hide
 export const menu=open=>{$('menu').classList.toggle('hide',!open);$('menuBtn').setAttribute('aria-expanded',open)};
 $('menuBtn').onclick=()=>menu($('menu').classList.contains('hide'));
 document.addEventListener('click',e=>{if(!e.target.closest('#menuBtn,#fsUp,#fsDown'))menu(false)});
+export const enhanceOn=()=>{try{return localStorage.getItem('enh')!=='0'}catch(e){return true}};
+const enhLabel=()=>{$('enhBtn').textContent=enhanceOn()?'✨ تحسين الصور: مفعّل':'✨ تحسين الصور: متوقف'};
+enhLabel();
+$('enhBtn').onclick=()=>{const on=!enhanceOn();try{localStorage.setItem('enh',on?'1':'0')}catch(e){say('تعذر حفظ الإعداد: '+e.name)}enhLabel();say(on?'تحسين الصور مفعّل للصور الجديدة':'تحسين الصور متوقف')};
