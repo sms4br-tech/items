@@ -51,7 +51,10 @@ select{width:100%;min-height:3rem;border:3px solid var(--bd);border-radius:12px;
 #shq{position:fixed;left:.6rem;right:.6rem;bottom:9.4rem;z-index:15;background:var(--bg);padding:.5rem;border:3px solid var(--bd);border-radius:12px}
 #shq .pbtn{flex:1}
 #camv{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;gap:.5rem;padding:.5rem}
-#camv video{flex:1;min-height:0;width:100%;object-fit:contain}
+#vwrap{flex:1;min-height:0;position:relative;overflow:hidden}
+#vid{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
+#camopt{display:flex;gap:.3rem}
+#camv #camLens.hide{display:none!important}
 #camv .pbtn{flex:1;background:#000;color:#fff;border-color:#fff;min-height:3.5rem}
 .hide,#camv.hide,#shq.hide{display:none!important}
 #top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;position:relative;margin:.3rem 0}
