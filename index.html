@@ -37,12 +37,12 @@
 <label>الموقع</label><div id="sloc" class="info"></div><div id="manual" class="hide"><div class="bkbar w"><button class="sm" id="mmaps">🗺️ افتح الخرائط</button><button class="sm" id="mpaste">📋 لصق</button></div><input type="text" id="mloc" placeholder="الصق الإحداثيات مثل 24.7136, 46.6753"></div>
 <div id="fieldsPanel" class="hide"><div class="info">أزل العلامة لإخفاء الحقل من نموذج المنتج. بياناته القديمة تبقى محفوظة.</div>
 <label class="chk"><input type="checkbox" id="hf-price" checked> السعر</label><label class="chk"><input type="checkbox" id="hf-qty" checked> الكمية</label><label class="chk"><input type="checkbox" id="hf-note" checked> الملاحظات</label></div>
-<div class="tri"><button class="ib" id="mset" aria-label="استخدام الموقع المدخل">📋 المُدخل</button><button class="ib" id="sgps" aria-label="استخدام موقعي الحالي">📍 موقعي</button><button class="ib" id="fieldsBtn" aria-label="الحقول النشطة">⚙️ الحقول</button></div>
+<div class="tri"><button class="ib" id="fieldsBtn" aria-label="الحقول النشطة">⚙️ الحقول</button><button class="ib" id="sgps" aria-label="استخدام موقعي الحالي">📍 موقعي</button><button class="ib" id="mset" aria-label="استخدام الموقع المدخل">📋 المُدخل</button></div>
 <div class="tri"><button class="ib main" id="ssave" aria-label="حفظ المحل">💾 حفظ</button><button class="ib" id="scancel" aria-label="رجوع بدون حفظ">↩️ رجوع</button><button class="ib red" id="sdel" aria-label="حذف المحل">🗑️ حذف</button></div>
 </div>
 <div id="detail" class="hide">
   <button class="btn" id="back">⬅️ رجوع للقائمة</button>
-  <div id="dstrip" class="dstrip"></div><div id="dcount" class="info"></div>
+  <div id="dstrip" class="dstrip"></div><div id="dcount" class="info"></div><button class="pbtn wide hide" id="cmpJump"></button>
   <div class="line"><h1 id="dname"></h1><button class="pbtn" id="dfav" aria-label="مفضلة" aria-pressed="false">☆</button></div>
   <div id="dinfo" class="info"></div>
   <div id="cmp" class="hide"><h2>مقارنة الأسعار</h2><div id="cmpList"></div></div>
@@ -52,7 +52,7 @@
 <div id="msg" class="msg hide" role="status"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
 <input type="file" id="fgal" accept="image/*" multiple class="hide"><input type="file" id="frs" multiple class="hide">
-<div id="camv" class="hide"><div id="camn"></div><video id="vid" autoplay playsinline muted></video><div id="ok" class="hide" aria-hidden="true">✔</div>
+<div id="camv" class="hide"><div id="camn"></div><video id="vid" autoplay playsinline muted></video><div id="ok" class="hide" aria-hidden="true"><svg viewBox="-3 -3 30 30" xmlns="http://www.w3.org/2000/svg"><path id="likeP" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" fill="none" stroke="#fff" stroke-width="5.6" stroke-linejoin="round"/><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" fill="none" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" fill="#fff"/></svg></div>
 <div id="cambar"><button class="pbtn" id="snap" aria-label="التقط صورة" title="التقط">📸</button><button class="pbtn" id="camDone" aria-label="تم" title="تم">✅</button><button class="pbtn" id="camSys" aria-label="كاميرا الهاتف" title="كاميرا الهاتف">📱</button><button class="pbtn" id="camX" aria-label="إلغاء" title="إلغاء">✖</button></div></div>
 <script type="module" src="js/app.js"></script>
 </body>
