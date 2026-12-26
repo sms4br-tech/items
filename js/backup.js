@@ -5,7 +5,7 @@ export const KB='lastBackup';
 export function updateBk(){let n=0;S.items.forEach(i=>ph(i).forEach(p=>{if(!p.sent)n++}));let last=0;try{last=+localStorage.getItem(KB)||0}catch(e){}$('bkinfo').textContent=S.items.length?(n||Date.now()-last>6048e5?'⚠️ '+n:'✅'):''}
 let dir=null,busy=false;
 meta('readonly',o=>o.get('dir')).then(h=>dir=h||null).catch(()=>{});
-export function dataJSON(){return JSON.stringify({v:4,text:getText(),date:Date.now(),shops:S.shops.map(s=>({uid:s.uid,name:s.name,date:s.date,lat:s.lat,lng:s.lng,created:s.created,updated:s.updated||0,hiddenFields:s.hiddenFields||[]})),items:S.items.map(i=>({uid:i.uid,name:i.name,price:i.price,qty:i.qty,note:i.note,date:i.date,time:i.time,shop:i.shopUid,category:i.category||'',favorite:!!i.favorite,updated:i.updated||0,files:ph(i).map(p=>p.file)}))})}
+export function dataJSON(){return JSON.stringify({v:4,text:getText(),date:Date.now(),shops:S.shops.map(s=>({uid:s.uid,name:s.name,date:s.date,lat:s.lat,lng:s.lng,created:s.created,updated:s.updated||0,hiddenFields:s.hiddenFields||[]})),items:S.items.map(i=>({uid:i.uid,name:i.name,price:i.price,qty:i.qty,note:i.note,date:i.date,time:i.time,shop:i.shopUid,favorite:!!i.favorite,updated:i.updated||0,files:ph(i).map(p=>p.file)}))})}
 export const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 export async function zip(list){const out=[],cdir=[];let off=0,dl=0;const enc=new TextEncoder();
 for(const f of list){const d=new Uint8Array(await f.blob.arrayBuffer());let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=(c^-1)>>>0;const n=enc.encode(f.name);
@@ -26,7 +26,7 @@ const newer=(a,b)=>(+a.updated||0)>0&&(+a.updated||0)>(+b.updated||0);
 for(const x of data.shops||[]){const n={...x,updated:+x.updated||0,hiddenFields:Array.isArray(x.hiddenFields)?x.hiddenFields:[]};const l=shopByUid(x.uid);if(!l)await addShop(n);else if(newer(n,l))await putShop({...l,...n,id:l.id})}
 if(data.text&&!getText())setText(data.text);
 const have=new Map(S.items.map(i=>[i.uid,i]));let ok=0,up=0,miss=0;
-for(const r of data.items||[]){const base={name:r.name,price:r.price,qty:r.qty,note:r.note,date:r.date,time:r.time,shopUid:r.shop,category:r.category||'',favorite:!!r.favorite,updated:+r.updated||0};const l=have.get(r.uid);
+for(const r of data.items||[]){const base={name:r.name,price:r.price,qty:r.qty,note:r.note,date:r.date,time:r.time,shopUid:r.shop,favorite:!!r.favorite,updated:+r.updated||0};const l=have.get(r.uid);
 if(l){if(newer(base,l)){await putItem({...l,...base,id:l.id});up++}continue}
 const names=r.files||[r.file];const photos=names.filter(n=>map[n]).map(n=>({blob:map[n],file:n,sent:inFolder}));if(photos.length<names.length)miss++;if(!photos.length)continue;
 await addItem({photos,blob:photos[0].blob,uid:r.uid,...base});ok++}

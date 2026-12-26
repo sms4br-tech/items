@@ -12,7 +12,8 @@ else say('العمل بدون إنترنت يحتاج رابط https في Chrome
 try{navigator.storage.persist().then(ok=>{if(!ok)say('قد يمسح المتصفح البيانات عند امتلاء الهاتف. خذ نسخة احتياطية بانتظام.')})}catch(e){}
 (async()=>{try{await initDB();await load()}catch(e){$('count').textContent='المتصفح لا يسمح بالحفظ هنا. جرّب فتح الصفحة في Chrome أو Safari مباشرة.'}})();
 
-// phone back button: a guard history entry is armed on the first touch and re-armed after each handled back
-let armed=false;
-document.addEventListener('pointerdown',()=>{if(!armed){armed=true;try{history.pushState({g:1},'')}catch(e){}}},true);
-window.addEventListener('popstate',()=>{if(!armed)return;if(handleBack())history.pushState({g:1},'');else{armed=false;history.back()}});
+// phone back button: guard history entries are pushed only inside real touches (Chrome skips entries a page adds without
+// user activation, which made the second back press leave the app). Nothing is pushed while handling a back press.
+const GUARDS=10,depth=()=>(history.state&&history.state.g)||0;
+document.addEventListener('pointerdown',()=>{const d=depth();if(d<GUARDS){try{history.pushState({g:d+1},'')}catch(e){}}},true);
+window.addEventListener('popstate',()=>{if(!handleBack())history.back()});
