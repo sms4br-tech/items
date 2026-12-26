@@ -9,12 +9,12 @@ const fl=ready.files;
 const alt=' استخدم زر حفظ الصور ثم شاركها من المعرض.';
 if(!window.isSecureContext){say('المشاركة تحتاج رابط https.'+alt);return}
 if(!navigator.share||!navigator.canShare){say('هذا المتصفح لا يدعم مشاركة الملفات.'+alt);return}
-const single=one.id===S.cur.id||!navigator.canShare({files:fl});
-if(single&&one.id!==S.cur.id)one={id:S.cur.id,k:0};
-const files=single?[fl[one.k]]:fl;
+const txt=text?new File(['\uFEFF',text],'وصف.txt',{type:'text/plain'}):null,all=txt?[...fl,txt]:fl;
+const single=one.id===S.cur.id||!navigator.canShare({files:all});
+if(single&&one.id!==S.cur.id){one={id:S.cur.id,k:0};if(txt)say('تعذر إرفاق ملف النص مع الصور، فسأشارك الصور واحدة واحدة.')}
+const files=single?[fl[one.k]]:all;
 try{if(!navigator.canShare({files})){say('الهاتف يرفض مشاركة هذا الملف.'+alt);return}
-if(text)try{navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
-await navigator.share(text?{files,text}:{files});
+await navigator.share({files});
 if(single){one.k=(one.k+1)%fl.length;if(one.k)say('اضغط المشاركة مرة أخرى للصورة '+(one.k+1)+' من '+fl.length)}
 }catch(e){if(e.name==='AbortError')return;if(!single&&fl.length>1){one={id:S.cur.id,k:0};say('تعذرت مشاركة الكل ('+e.name+'). اضغط مرة أخرى للمشاركة صورة صورة.')}else say('تعذرت المشاركة ('+e.name+').'+alt)}}
 $('share').onclick=()=>{if(getText())setShq($('shq').classList.contains('hide'));else doShare('')};

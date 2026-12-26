@@ -34,6 +34,7 @@ const viewLabel=()=>{$('viewBtn').textContent=viewM==='grid'?'▦ شبكة':'☰
 $('viewBtn').onclick=()=>{viewM=viewM==='grid'?'list':'grid';try{localStorage.setItem('viewM',viewM)}catch(e){}viewLabel();render()};
 $('favBtn').onclick=()=>{favOnly=!favOnly;$('favBtn').setAttribute('aria-pressed',favOnly);$('favBtn').classList.toggle('on',favOnly);render()};
 $('dfav').onclick=()=>toggleFav(S.cur);
+$('cmpJump').onclick=()=>$('cmp').scrollIntoView({behavior:'smooth',block:'start'});
 viewLabel();
 export function renderFstrip(){const box=$('fstrip');box.innerHTML='';revoke('fstrip');S.fp.forEach((p,k)=>{const w=document.createElement('div');w.className='fph';const im=document.createElement('img');im.src=url('fstrip',p.thumb||p.blob);im.alt='صورة '+(k+1);const b=document.createElement('button');b.className='fx';b.textContent='✖';b.setAttribute('aria-label','حذف الصورة '+(k+1));b.onclick=()=>{if(S.fp.length<2){say('يجب أن تبقى صورة واحدة على الأقل');return}S.fp.splice(k,1);renderFstrip()};w.append(im,b);box.append(w)});$('addrow').classList.toggle('hide',S.fp.length>=4)}
 const FIELDS=[['price','price'],['qty','qty'],['note','note']];
@@ -63,7 +64,7 @@ $('dmap').disabled=!(sh&&sh.lat!=null);
 const key=norm(i.name),oth=key?S.items.filter(x=>x.id!==i.id&&x.shopUid!==i.shopUid&&norm(x.name)===key):[];
 oth.sort((a,b)=>{const x=priceNum(a.price),y=priceNum(b.price);if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;return x-y});
 const cl=$('cmpList');cl.innerHTML='';oth.forEach(x=>{const b=document.createElement('button');b.className='cmpb';const a=document.createElement('span'),c=document.createElement('span');a.textContent='🏪 '+(shopName(x)||'بلا محل');c.textContent=x.price||'بدون سعر';b.append(a,c);b.onclick=()=>openDetail(x);cl.append(b)});
-$('cmp').classList.toggle('hide',!oth.length);go('detail')}
+$('cmp').classList.toggle('hide',!oth.length);const ns=new Set(oth.map(x=>x.shopUid)).size,j=$('cmpJump');j.classList.toggle('hide',!ns);j.textContent='💲 مقارنة الأسعار في '+(ns===1?'محل آخر':ns===2?'محلين آخرين':ns<=10?ns+' محلات أخرى':ns+' محلًا آخر')+' ▼';go('detail')}
 $('back').onclick=()=>backScreen(true);
 $('dup').onclick=()=>openForm(null,S.cur);
 $('edit').onclick=()=>openForm(S.cur);

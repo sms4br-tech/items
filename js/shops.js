@@ -3,12 +3,12 @@ import {render} from './products.js';
 import {$, S, backScreen, dropOv, go, openOv, parseLoc, say, setGuard, shopByUid, toHome, today, uid} from './utils.js';
 let curShop=null,sloc=null,sdelArmed=false;
 export function setShop(v){$('shop').value=shopByUid(v)?v:''}
-const PAL=[['#0b3d91','#ffffff'],['#000000','#ffd400'],['#5b1a8a','#ffffff'],['#00574b','#ffffff'],['#8a1c1c','#ffffff'],['#3e2723','#ffe082'],['#1a237e','#ffd400'],['#263238','#ffffff']];
+const PAL=[['#0b3d91','#ffffff'],['#000000','#ffd400'],['#5b1a8a','#ffffff'],['#00574b','#ffffff'],['#33691e','#ffffff'],['#3e2723','#ffe082'],['#1a237e','#ffd400'],['#263238','#ffffff']];
 const sortedShops=()=>S.shops.slice().sort((a,b)=>(b.created||0)-(a.created||0));
 const shopLabel=s=>s.name+' - '+(s.date||'');
 function build(box,head,sel,onPick){box.innerHTML='';
 if(head){const r=document.createElement('div');r.className='two';[['all','كل المحلات'],['__new','➕ جديد']].forEach(([v,t])=>{const b=document.createElement('button');b.className='pbtn'+(v===sel?' selb':'');b.textContent=(v===sel?'✔ ':'')+t;b.onclick=()=>onPick(v);r.append(b)});box.append(r)}
-sortedShops().forEach((s,i)=>{const b=document.createElement('button');b.className='shopb'+(s.uid===sel?' sel':'');b.style.background=PAL[i%PAL.length][0];b.style.color=PAL[i%PAL.length][1];b.textContent=(s.uid===sel?'✔ ':'')+shopLabel(s);b.onclick=()=>onPick(s.uid);box.append(b)})}
+sortedShops().forEach((s,i)=>{const b=document.createElement('button');b.className='shopb'+(s.uid===sel?' sel':'');const on=s.uid===sel;b.style.background=on?'#5a0f2e':PAL[i%PAL.length][0];b.style.color=on?'#ffffff':PAL[i%PAL.length][1];b.textContent=(on?'✔ ':'')+shopLabel(s);b.onclick=()=>onPick(s.uid);box.append(b)})}
 export function openPicker(box,sel,onPick){build(box,false,sel,onPick)}
 const setList=o=>{const l=$('shopList');l.classList.toggle('hide',!o);$('shopBtn').setAttribute('aria-expanded',o);if(o){build(l,true,S.shopF,pickHome);openOv('shops',()=>setList(false))}else dropOv('shops')};
 function pickHome(v){setList(false);if(v==='__new'){openShop(null);return}S.shopF=v;fillShops();render()}
